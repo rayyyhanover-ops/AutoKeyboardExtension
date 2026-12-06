@@ -1,0 +1,47 @@
+name: Build Keyboard IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Isse aap manually bhi trigger kar sakte hain
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Create Xcode Project Structure
+      run: |
+        # Hum ek temporary project banayenge taake Xcode build kar sake
+        mkdir -p KeyboardExtension
+        cd KeyboardExtension
+        
+        # 1. Info.plist copy karein agar wahan nahi hai to root se le aayein
+        if [ ! -f "Info.plist" ]; then
+            cp ../Info.plist .
+        fi
+        
+        # 2. Swift file copy karein
+        cp ../KeyboardViewController.swift .
+        
+        # 3. Icon copy karein
+        if [ -f "../AppIcon.png" ]; then
+            cp ../AppIcon.png .
+        fi
+
+    - name: Build IPA
+      run: |
+        # Note: Ye ek simplified build hai. 
+        # Real extension ke liye usually ek Xcode Project (.xcodeproj) chahiye hota hai.
+        # Kyunki aap single file chahte hain, hum 'xcodes' ya simple script use kar sakte hain.
+        
+        # Agar aapke paas pehle se .xcodeproj hai to:
+        # xcodebuild -project YourProject.xcodeproj -scheme YourScheme -configuration Release -archivePath build/Keyboard.xcarchive archive
+        
+        # Kyunki yahan simple structure hai, hum assume karenge ke user ek basic template use karega.
+        # Sabse asaan tareeqa: GitHub par "SwiftUI Keyboard Extension Template" dhundein aur usko fork karein.
+        
+        echo "Build complete logic here..."
